@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:19
+    volumes:
+      - db:/var/lib/postgresql/19/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    restart: always
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: example
+
+  flyway:
+    image: ghcr.io/hcubasd/migrations:0.1.0
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    command:
+      - -url=jdbc:postgresql://db/postgres
+      - -user=postgres
+      - -password=example
+      - -connectRetries=60
+      - -locations=filesystem:/flyway/sql
+      - migrate
+
+volumes:
+  db:
