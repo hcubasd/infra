@@ -12,21 +12,17 @@ services:
     restart: always
     shm_size: 128mb
     environment:
-      POSTGRES_PASSWORD: example
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
   flyway:
-    image: ghcr.io/hcubasd/migrations:0.1.0
+    image: ghcr.io/hcubasd/migrations:0.2.0
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
         restart: true
-    command:
-      - -url=jdbc:postgresql://db/postgres
-      - -user=postgres
-      - -password=example
-      - -connectRetries=60
-      - -locations=filesystem:/flyway/sql
-      - migrate
+    command: ["migrate"]
 
 volumes:
   db:
