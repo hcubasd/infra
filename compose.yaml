@@ -1,4 +1,21 @@
 services:
+  api:
+    image: ghcr.io/hcubasd/api:0.1.1
+    command: ["npm", "start"]
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+
+  flyway:
+    image: ghcr.io/hcubasd/migrations:0.2.0
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    command: ["migrate"]
+
   db:
     image: postgres:19
     volumes:
@@ -13,16 +30,6 @@ services:
     shm_size: 128mb
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
-  flyway:
-    image: ghcr.io/hcubasd/migrations:0.2.0
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    depends_on:
-      db:
-        condition: service_healthy
-        restart: true
-    command: ["migrate"]
 
 volumes:
   db:
